@@ -38,6 +38,11 @@ allowed_targets = ["api.example.com", "internal.example.com:8443"]
 # destinations. Off by default: 3xx responses go back to the client.
 # follow_redirects = false
 
+# Optional: warn-log the host of each request rejected by the allowlist.
+# Hosts are client-supplied, so they are reduced to host-name characters and
+# capped at 10 lines per second. Paths, queries and bodies are never logged.
+# log_forbidden_targets = false
+
 # Optional scheme/host rewrites applied after the allowlist check, e.g. to
 # route a public hostname to an internal service address. The outbound Host
 # becomes the rewritten destination; the original client Host is not retained.

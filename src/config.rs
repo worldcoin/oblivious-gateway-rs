@@ -101,6 +101,10 @@ pub struct ForwardingConfig {
     /// destination. Off by default: 3xx responses go back to the client.
     #[serde(default)]
     pub follow_redirects: bool,
+    /// Warn-log the host of each forbidden request, sanitized and
+    /// rate-limited. Off by default because the host is client-supplied.
+    #[serde(default)]
+    pub log_forbidden_targets: bool,
 }
 
 /// One `[forwarding.rewrites]` entry: replace the request's scheme and
