@@ -1,9 +1,10 @@
 # Keeps a release PR open that bumps Cargo.toml and CHANGELOG.md, and
 # releases when a new version lands on main. Configured in release-plz.toml.
 #
-# DEPLOY_BOT_TOKEN, not GITHUB_TOKEN, so that CI runs on the release PR and
-# the GitHub Release it creates starts ecr-release.yaml. Events created with
-# GITHUB_TOKEN do not trigger other workflows.
+# Uses a token from the oblivious-gateway-rs-release GitHub App, installed
+# only on this repository, not GITHUB_TOKEN, so that CI runs on the release
+# PR and the GitHub Release it creates starts ecr-release.yaml. Events created
+# with GITHUB_TOKEN do not trigger other workflows.
 name: Release-plz
 
 on:
@@ -36,9 +37,18 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0 https://github.com/actions/create-github-app-token/releases/tag/v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_PLZ_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLZ_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       # Without `command`, runs `release` (tag and GitHub Release for an
       # untagged Cargo.toml version) and then `release-pr`.
       - name: Run release-plz
         uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149 https://github.com/release-plz/action/releases/tag/v0.5.149
         env:
-          GITHUB_TOKEN: ${{ secrets.DEPLOY_BOT_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
