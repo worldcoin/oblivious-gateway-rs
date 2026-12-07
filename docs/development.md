@@ -54,19 +54,22 @@ the maintainers' infrastructure. It publishes `linux/amd64` images to private
 ECR (`oblivious-gateway-rs`, `eu-central-1`), not GHCR or a public registry.
 Building and running the gateway does not require AWS access.
 
-1. Choose a commit on `main` with passing CI. The release workflow checks
-   main-branch ancestry, but does not itself gate on CI.
-2. Publish a GitHub Release targeting that commit with an unused plain
-   `vX.Y.Z` tag. A tag push or unpublished draft is insufficient; suffixes
-   such as `-rc.1` are rejected. For example, from this checkout:
+[release-plz](https://release-plz.dev) sets the version. The
+[release-plz workflow](../.github/workflows/release-plz.yml) runs on every
+push to `main` and keeps a release PR open. That PR bumps `version` in
+`Cargo.toml` and adds a `CHANGELOG.md` section, both derived from the
+conventional commit messages since the last `vX.Y.Z` tag: `feat` bumps the
+minor version, `fix` and other types bump the patch version, and a breaking
+change (`!`) bumps the minor version while the major version is 0. See
+[release-plz.toml](../release-plz.toml).
 
-   ```sh
-   # Set RELEASE_COMMIT to the full SHA of the tested commit on main.
-   : "${RELEASE_COMMIT:?Set the tested main commit SHA}"
-   gh release create v0.1.0 --target "$RELEASE_COMMIT" \
-     --title "v0.1.0" --generate-notes
-   ```
-
+1. Review the release PR and wait for CI to pass. You can edit its
+   changelog or version, but release-plz rewrites the PR after each merge to
+   `main`.
+2. Merge the release PR. release-plz then tags the merge commit `vX.Y.Z` and
+   publishes a GitHub Release from the changelog section. The published
+   release starts the release workflow. Do not create releases or `v*` tags
+   by hand: the version in `Cargo.toml` must match the tag.
 3. Wait for **Release private image** to succeed. Its job summary records
    the image URI, digest and source commit. Runner access and AWS permissions
    are required; creating the release alone does not prove publication.

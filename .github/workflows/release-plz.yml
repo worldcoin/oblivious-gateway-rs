@@ -1,0 +1,44 @@
+# Keeps a release PR open that bumps Cargo.toml and CHANGELOG.md, and
+# releases when a new version lands on main. Configured in release-plz.toml.
+#
+# DEPLOY_BOT_TOKEN, not GITHUB_TOKEN, so that CI runs on the release PR and
+# the GitHub Release it creates starts ecr-release.yaml. Events created with
+# GITHUB_TOKEN do not trigger other workflows.
+name: Release-plz
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-plz:
+    name: Release-plz
+    runs-on: ubuntu-latest
+    if: github.repository == 'worldcoin/oblivious-gateway-rs' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 https://github.com/actions/checkout/releases/tag/v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master branch https://github.com/dtolnay/rust-toolchain/commit/6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: stable
+
+      # Without `command`, runs `release` (tag and GitHub Release for an
+      # untagged Cargo.toml version) and then `release-pr`.
+      - name: Run release-plz
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149 https://github.com/release-plz/action/releases/tag/v0.5.149
+        env:
+          GITHUB_TOKEN: ${{ secrets.DEPLOY_BOT_TOKEN }}

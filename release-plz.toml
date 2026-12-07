@@ -1,0 +1,15 @@
+# release-plz keeps a release PR open that bumps the version in Cargo.toml
+# and updates CHANGELOG.md from conventional commits. Merging it creates the
+# vX.Y.Z tag and GitHub Release, which starts ecr-release.yaml.
+# See docs/development.md and https://release-plz.dev/docs/config.
+
+[workspace]
+# The crate is never published to a registry; read versions from git tags.
+git_only = true
+git_tag_name = "v{{ version }}"
+git_release_name = "v{{ version }}"
+pr_labels = ["release"]
+# `feat` commits bump 0.x.0 -> 0.(x+1).0, matching earlier releases.
+features_always_increment_minor = true
+# The library target is internal to the binary, not a public API.
+semver_check = false
