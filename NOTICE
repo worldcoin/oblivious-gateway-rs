@@ -12,16 +12,18 @@ One specific behavior is a deliberate, narrow exception: this project's
 X25519 key derivation reproduces `privacy-gateway-server-go`'s legacy
 derivation input byte-for-byte (see `GLOSSARY.md`), so an operator who
 reuses an existing seed keeps the same public key for clients that already
-embed or cache it. This project also uses the same BSD-3-Clause license as
-that project, as a deliberate choice, not because any of its code was
-reused:
+embed or cache it. Although no source code from the Cloudflare project is
+contained in this project, or redistributed or used therein, out of an
+abundance of caution, we reproduce the copyright notice for that project
+here solely with respect to any portions of the technical behavior of this
+project to which it applies (if any):
 
   privacy-gateway-server-go
   Copyright (c) 2022, Cloudflare, Inc.
   Licensed under the BSD 3-Clause License.
   https://github.com/cloudflare/privacy-gateway-server-go
 
-See LICENSE for this project's own license terms.
+See LICENSE-MIT and LICENSE-APACHE for this project's own license terms.
 
 Third-party Rust crate dependency licenses were reviewed via `cargo
 metadata` against the locked dependency graph (`Cargo.lock`). Every
