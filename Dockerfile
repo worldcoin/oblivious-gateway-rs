@@ -3,7 +3,7 @@
 # Build stage: aws-lc-rs (via rustls) needs cmake and a C/C++ toolchain to
 # build its bundled BoringSSL; the base Rust image on Debian bookworm keeps
 # glibc compatible with the distroless runtime image below.
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS builder
+FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
   build-essential \
