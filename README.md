@@ -4,8 +4,6 @@ A standalone Rust [Oblivious HTTP](https://www.rfc-editor.org/rfc/rfc9458.html)
 gateway with X25519 and X-Wing support. Decrypts requests, forwards them to
 allowlisted HTTP targets, and encrypts the responses.
 
-> Active development. Not ready for production use.
-
 ## Quickstart
 
 Requires Rust, a C/C++ toolchain and CMake. For containers, see
